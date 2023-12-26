@@ -1,0 +1,46 @@
+from discord.ext import tasks, commands
+from config import Config
+import re
+import requests
+from db import DB
+from time import time
+
+class Tracker(commands.Cog):
+    def __init__(self, bot: commands.Bot, db: DB, config: Config) -> None:
+        self.bot = bot
+        self.config = config
+        self.db = db
+
+        print("Tracker loop started")
+        self.track.start()
+        pass
+
+    @tasks.loop(seconds=5.0)
+    async def track(self):
+        result = self.db.all('tracked_quests')
+        print("Track cycle started. Fetched: " + str(len(result)))
+        start = time()
+
+        for row in result:
+            await self.processRow(row)
+        
+        print("Track cycle complete. Execution time: " + str(round(time() - start, 5)) + " seconds")
+    
+    async def processRow(self, row):
+        print("Row: " + ', '.join(map(str, row)))
+        url = row[1]
+    
+        response = requests.get(url)
+        channel = await self.bot.fetch_channel(int(self.config.get('announcement_channel')))
+
+        if response.ok:
+            content = response.json()
+            name = re.sub('[^a-zA-Z]+', '-', content['t'])
+
+            if content['isLive'] is not False and row[2] is False:
+                self.db.update('tracked_quests', row[0], {'is_live': True, 'name': name})
+                await channel.send("Quest **" + content['t'] + "** is live! Link:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
+            else:
+                self.db.update('tracked_quests', row[0], {'is_live': False, 'name': name})
+        else:
+            response.raise_for_status()

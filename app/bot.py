@@ -1,0 +1,73 @@
+import discord
+from discord.ext import commands
+import requests
+import psycopg
+import psycopg_binary
+import validators
+from config import Config
+from tracker import Tracker
+from db import DB
+import re
+from random import randint
+from time import sleep
+
+if __name__ == "__main__":
+    config = Config()
+
+    intents = discord.Intents.default()
+    intents.message_content = True
+    bot = commands.Bot(command_prefix="!!", intents=intents)
+
+    db = DB(config)
+
+    def addQuest(url: str):
+        global db
+        global config
+
+        url = config.get('akun_api_url') + url
+    
+        response = requests.get(url)
+
+        if response.ok:
+            content = response.json()
+            name = re.sub('[^a-zA-Z]+', '-', content['t'])
+            db.insert('tracked_quests', {'url': url, 'name': name})
+
+    @bot.event
+    async def on_ready():
+        global config
+        await bot.add_cog(Tracker(bot, db, config))
+        channel = await bot.fetch_channel(int(config.get('announcement_channel')))
+
+        await channel.send("Bot is functional. Please type !!help to get additional info")
+
+    @bot.command(brief="Add new quest to tracker")
+    @commands.has_role(config.get('plagg'))
+    async def add_quest(ctx, arg):
+        global config
+
+        try:
+            validators.url(config.get('akun_api_url') + arg)
+            addQuest(arg)
+            await ctx.send("Updated")
+        except validators.ValidationError:
+            await ctx.send("Url is not valid.")
+        except psycopg.Error as err:
+            await ctx.send(f"Unexpected {err=}, {type(err)}")
+
+    @bot.command()
+    async def segs(ctx):
+        with open('segs.jpg', 'rb') as f:
+            picture = discord.File(f)
+            await ctx.send(file=picture)
+    
+    @bot.command(brief="You know the rules, and so do I.")
+    @commands.has_role(config.get('tormentor'))
+    async def say_goodbye(ctx):
+        with open('babies.webp', 'rb') as f:
+            picture = discord.File(f)
+
+            for baby in range(randint(5,7)):
+                await ctx.send(file=picture)
+
+    bot.run(config.get('bot_token'))

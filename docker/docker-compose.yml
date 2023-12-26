@@ -1,0 +1,35 @@
+version: '3'
+
+services:
+  # app:
+  #   build: ./python
+  #   volumes:
+  #     - ./../app:/app
+  #   command: ["python", "-u", "live_tracker.py"]
+  #   depends_on:
+  #     - postgres
+  #     - bot
+    
+  bot:
+    build: ./python
+    restart: always
+    volumes:
+      - ./../app:/app
+    command: ["python", "-u", "bot.py"]
+    depends_on:
+      - postgres
+    ports:
+      - '8080:8080'
+      - '443:443'
+
+
+  postgres:
+    image: 'bitnami/postgresql:latest'
+    restart: always
+    environment:
+      - POSTGRES_HOST=postgresql
+      - POSTGRES_DB=${POSTGRES_DATABASE}
+      - POSTGRES_USER=${POSTGRES_USERNAME}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT}:5432'

@@ -1,0 +1,6 @@
+requests
+discord.py
+psycopg[binary]
+python-dotenv
+validators
+aiohttp
