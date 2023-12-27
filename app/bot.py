@@ -61,13 +61,13 @@ if __name__ == "__main__":
             picture = discord.File(f)
             await ctx.send(file=picture)
     
-    @bot.command(brief="You know the rules, and so do I.")
-    @commands.has_role(config.get('tormentor'))
-    async def say_goodbye(ctx):
-        with open('babies.webp', 'rb') as f:
-            picture = discord.File(f)
+    # @bot.command(brief="You know the rules, and so do I.")
+    # @commands.has_role(config.get('tormentor'))
+    # async def say_goodbye(ctx):
+    #     with open('babies.webp', 'rb') as f:
+    #         picture = discord.File(f)
 
-            for baby in range(randint(5,7)):
-                await ctx.send(file=picture)
+    #         for baby in range(randint(5,7)):
+    #             await ctx.send(file=picture)
 
     bot.run(config.get('bot_token'))
