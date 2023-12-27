@@ -15,7 +15,7 @@ class Tracker(commands.Cog):
         self.track.start()
         pass
 
-    @tasks.loop(seconds=5.0)
+    @tasks.loop(minutes=1.0)
     async def track(self):
         result = self.db.all('tracked_quests')
         print("Track cycle started. Fetched: " + str(len(result)))
