@@ -62,5 +62,8 @@ class DB:
                         CONSTRAINT url_unique UNIQUE(url)
                     )
                 """)
+            cur.execute("""
+                ALTER TABLE tracked_quests ADD COLUMN IF NOT EXISTS last_update varchar
+            """)
         conn.commit()
         conn.close()
