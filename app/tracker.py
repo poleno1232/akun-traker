@@ -48,6 +48,9 @@ class Tracker(commands.Cog):
             response.raise_for_status()
     
     async def checkNewUpdate(self, row, content, name, channel):
+        if 'ra' not in content['lr']:
+            return
+        if content['lr']['ra']['b'] != "":
+            return
         if row[4] != content['lr']['ra']['_id']:
             await channel.send("Quest **" + content['t'] + "** received update! Link to quest:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
-        pass
