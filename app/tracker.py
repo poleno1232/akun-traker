@@ -36,7 +36,7 @@ class Tracker(commands.Cog):
         if response.ok:
             content = response.json()
             name = re.sub('[^a-zA-Z]+', '-', content['t'])
-            liveCheck = content['isLive'] is not False and row[2] is False
+            liveCheck = content['isLive'] is not False and row[3] is False
 
             if liveCheck:
                 await channel.send("Quest **" + content['t'] + "** is live! Link:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
