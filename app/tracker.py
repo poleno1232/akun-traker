@@ -42,10 +42,10 @@ class Tracker(commands.Cog):
                 await channel.send("Quest **" + content['t'] + "** is live! Link:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
 
             if 'ra' in content['lr']:
-                self.db.update('tracked_quests', row[0], {'is_live': liveCheck, 'name': name, 'last_update': content['lr']['ra']['_id']})
+                self.db.update('tracked_quests', row[0], {'is_live': content['isLive'], 'name': name, 'last_update': content['lr']['ra']['_id']})
                 await self.checkNewUpdate(row, content, name, channel)
             else:
-                self.db.update('tracked_quests', row[0], {'is_live': liveCheck, 'name': name})
+                self.db.update('tracked_quests', row[0], {'is_live': content['isLive'], 'name': name})
         else:
             response.raise_for_status()
     
