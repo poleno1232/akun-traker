@@ -36,14 +36,16 @@ class Tracker(commands.Cog):
         if response.ok:
             content = response.json()
             name = re.sub('[^a-zA-Z]+', '-', content['t'])
+            liveCheck = content['isLive'] is not False and row[2] is False
 
-            if content['isLive'] is not False and row[2] is False:
-                self.db.update('tracked_quests', row[0], {'is_live': True, 'name': name, 'last_update': content['lr']['ra']['_id']})
+            if liveCheck:
                 await channel.send("Quest **" + content['t'] + "** is live! Link:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
+
+            if 'ra' in content['lr']:
+                self.db.update('tracked_quests', row[0], {'is_live': liveCheck, 'name': name, 'last_update': content['lr']['ra']['_id']})
+                await self.checkNewUpdate(row, content, name, channel)
             else:
-                self.db.update('tracked_quests', row[0], {'is_live': False, 'name': name, 'last_update': content['lr']['ra']['_id']})
-            
-            await self.checkNewUpdate(row, content, name, channel)
+                self.db.update('tracked_quests', row[0], {'is_live': liveCheck, 'name': name})
         else:
             response.raise_for_status()
     
