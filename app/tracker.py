@@ -43,7 +43,7 @@ class Tracker(commands.Cog):
 
             if 'ra' in content['lr']:
                 self.db.update('tracked_quests', row[0], {'is_live': content['isLive'], 'name': name, 'last_update': content['lr']['ra']['_id']})
-                await self.checkNewUpdate(row, content, name, channel)
+                # await self.checkNewUpdate(row, content, name, channel)
             else:
                 self.db.update('tracked_quests', row[0], {'is_live': content['isLive'], 'name': name})
         else:
@@ -52,6 +52,9 @@ class Tracker(commands.Cog):
     async def checkNewUpdate(self, row, content, name, channel):
         if 'ra' not in content['lr']:
             return
+        if 'b' not in content['lr']['ra']:
+            if '_id' not in content['lr']['ra']:
+                return
         if content['lr']['ra']['b'] != "":
             return
         if row[4] != content['lr']['ra']['_id']:
