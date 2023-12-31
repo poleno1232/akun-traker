@@ -61,7 +61,7 @@ class Tracker(commands.Cog):
                 break
             lastChapter = chapter
 
-        if int(original[5]) != int(lastChapter['ct']):
+        if original[5] is None or int(original[5]) != int(lastChapter['ct']):
             changes['last_chapter'] = lastChapter['ct']
         if original[3] != fresh['isLive']:
             changes['is_live'] = fresh['isLive']
@@ -78,7 +78,7 @@ class Tracker(commands.Cog):
                 content = response.json()
                 lastUpdate = content[-1]
 
-                if lastUpdate['_id'] != original[4]:
+                if original[4] is None or lastUpdate['_id'] != original[4]:
                     changes['last_update'] = lastUpdate['_id']
             
         return changes
