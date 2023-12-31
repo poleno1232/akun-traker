@@ -61,6 +61,20 @@ if __name__ == "__main__":
             picture = discord.File(f)
             await ctx.send(file=picture)
     
+    @bot.command(brief="Show list of all tracked quests")
+    async def quests(ctx):
+        global db
+        global config
+
+        rows = db.all('tracked_quests')
+        msg = ""
+
+        for row in rows:
+            id = row[1].split('/')[-1]
+            msg = "**Quest:** " + row[2] + ".\n**Status:** " + ("Live" if row[3] else "Offline") + "\n**Link:** " + config.get('akun_main_url') + row[2] + '/' + id + "\n"
+        
+        await ctx.send(msg)
+    
     # @bot.command(brief="You know the rules, and so do I.")
     # @commands.has_role(config.get('tormentor'))
     # async def say_goodbye(ctx):
