@@ -37,13 +37,13 @@ class DB:
         with psycopg.connect(self.config.connString()) as conn:
             with conn.cursor() as cur:
                 if fields is None:
-                    cur.execute("SELECT * FROM " + table)
+                    cur.execute("SELECT * FROM " + table + " ORDER BY id")
                     result = cur.fetchall()
                 elif isinstance(fields, str):
-                    cur.execute("SELECT " + fields + " FROM " + table)
+                    cur.execute("SELECT " + fields + " FROM " + table + " ORDER BY id")
                     result = cur.fetchall()
                 elif isinstance(fields, list):
-                    cur.execute("SELECT " + ', '.join(fields) + " FROM " + table)
+                    cur.execute("SELECT " + ', '.join(fields) + " FROM " + table + " ORDER BY id")
                     result = cur.fetchall()
                 else:
                     raise TypeError("Variable fields is not None, str or list, " + type(fields) + " given")
@@ -63,7 +63,8 @@ class DB:
                     )
                 """)
             cur.execute("""
-                ALTER TABLE tracked_quests ADD COLUMN IF NOT EXISTS last_update varchar
+                ALTER TABLE tracked_quests ADD COLUMN IF NOT EXISTS last_update varchar,
+                        ADD COLUMN IF NOT EXISTS last_chapter varchar
             """)
         conn.commit()
         conn.close()

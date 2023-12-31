@@ -41,21 +41,44 @@ class Tracker(commands.Cog):
             if liveCheck:
                 await channel.send("Quest **" + content['t'] + "** is live! Link:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
 
-            if 'ra' in content['lr']:
-                self.db.update('tracked_quests', row[0], {'is_live': content['isLive'], 'name': name, 'last_update': content['lr']['ra']['_id']})
-                # await self.checkNewUpdate(row, content, name, channel)
-            else:
-                self.db.update('tracked_quests', row[0], {'is_live': content['isLive'], 'name': name})
+            changes = self.processNewUpdateRequest(row, content)
+
+            if len(changes) > 0:
+                if 'last_chapter' in changes:
+                    await channel.send("Quest **" + content['t'] + "** received new chapter! Link to quest:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
+                if 'last_update' in changes:
+                    await channel.send("Quest **" + content['t'] + "** received new update! Link to quest:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
+                self.db.update('tracked_quests', row[0], changes)
         else:
             response.raise_for_status()
     
-    async def checkNewUpdate(self, row, content, name, channel):
-        if 'ra' not in content['lr']:
-            return
-        if 'b' not in content['lr']['ra']:
-            if '_id' not in content['lr']['ra']:
-                return
-        if content['lr']['ra']['b'] != "":
-            return
-        if row[4] != content['lr']['ra']['_id']:
-            await channel.send("Quest **" + content['t'] + "** received update! Link to quest:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
+    def processNewUpdateRequest(self, original, fresh: dict) -> dict:
+        lastChapter = list()
+        changes = dict()
+
+        for chapter in fresh['bm']:
+            if chapter['title'].startswith('#special'):
+                break
+            lastChapter = chapter
+
+        if int(original[5]) != int(lastChapter['ct']):
+            changes['last_chapter'] = lastChapter['ct']
+        if original[3] != fresh['isLive']:
+            changes['is_live'] = fresh['isLive']
+
+        name = re.sub('[^a-zA-Z]+', '-', fresh['t'])
+
+        if original[2] != name:
+            changes['name'] = name
+        
+        if 'last_chapter' not in changes:
+            response = requests.get(self.config.get('chapter_akun_url') + fresh['_id'] + "/" + original[5] + "/9999999999999998")
+
+            if response.ok:
+                content = response.json()
+                lastUpdate = content[-1]
+
+                if lastUpdate['_id'] != original[4]:
+                    changes['last_update'] = lastUpdate['_id']
+            
+        return changes

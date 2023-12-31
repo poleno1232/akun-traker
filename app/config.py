@@ -19,7 +19,8 @@ class Config:
                 'announcement_channel': getenv('CHANNEL_ANNOUNCEMENT_ID'),
                 'akun_main_url': getenv('AKUN_MAIN_URL'),
                 'plagg': getenv('PLAGG_ROLE_ID'),
-                'tormentor': getenv('TORMENTOR_ROLE_ID')
+                'tormentor': getenv('TORMENTOR_ROLE_ID'),
+                'chapter_akun_url': getenv('AKUN_API_CHAPTERS_URL')
             }
     
         return self.cachedConfig
