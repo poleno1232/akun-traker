@@ -71,7 +71,7 @@ if __name__ == "__main__":
 
         for row in rows:
             id = row[1].split('/')[-1]
-            msg = "**Quest:** " + row[2] + ".\n**Status:** " + ("Live" if row[3] else "Offline") + "\n**Link:** " + config.get('akun_main_url') + row[2] + '/' + id + "\n"
+            msg += "**Quest:** " + row[2] + ".\n**Status:** " + ("Live" if row[3] else "Offline") + "\n**Link:** " + config.get('akun_main_url') + row[2] + '/' + id + "\n"
         
         await ctx.send(msg)
     
