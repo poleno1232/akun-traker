@@ -15,7 +15,13 @@ class Tracker(commands.Cog):
         self.track.start()
         pass
 
-    @tasks.loop(minutes=1.0)
+    async def handleRequestError(self, channel, response: requests.Response):
+        code = response.status_code
+        reason = response.reason
+
+        await channel.send("Bot encountered an error during sending request to Kas API. Code " + str(code) + ", reason: " + reason)
+
+    @tasks.loop(minutes=30.0)
     async def track(self):
         result = self.db.all('tracked_quests')
         print("Track cycle started. Fetched: " + str(len(result)))
@@ -41,7 +47,7 @@ class Tracker(commands.Cog):
             if liveCheck:
                 await channel.send("Quest **" + content['t'] + "** is live! Link:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
 
-            changes = self.processNewUpdateRequest(row, content)
+            changes = await self.processNewUpdateRequest(row, content)
 
             if len(changes) > 0:
                 if 'last_chapter' in changes:
@@ -50,9 +56,9 @@ class Tracker(commands.Cog):
                     await channel.send("Quest **" + content['t'] + "** received new update! Link to quest:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
                 self.db.update('tracked_quests', row[0], changes)
         else:
-            response.raise_for_status()
+            self.handleRequestError(channel, response)
     
-    def processNewUpdateRequest(self, original, fresh: dict) -> dict:
+    async def processNewUpdateRequest(self, original, fresh: dict) -> dict:
         lastChapter = list()
         changes = dict()
 
@@ -80,5 +86,8 @@ class Tracker(commands.Cog):
 
                 if original[4] is None or lastUpdate['_id'] != original[4]:
                     changes['last_update'] = lastUpdate['_id']
+            else:
+                channel = await self.bot.fetch_channel(int(self.config.get('announcement_channel')))
+                self.handleRequestError(channel, response)
             
         return changes
