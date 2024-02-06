@@ -49,6 +49,15 @@ class DB:
                     raise TypeError("Variable fields is not None, str or list, " + type(fields) + " given")
         
         return result
+    
+    def get(self, table: str, where={}, fields=None):
+        if len(where) < 1:
+            return self.all(table, fields)
+        
+        result = list()
+        with psycopg.connect(self.config.connString()) as conn:
+            with conn.cursor() as cur:
+                pass
 
     def dbInit(self):
         conn = psycopg.connect(self.config.connString())
