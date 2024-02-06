@@ -20,7 +20,10 @@ class Config:
                 'akun_main_url': getenv('AKUN_MAIN_URL'),
                 'plagg': getenv('PLAGG_ROLE_ID'),
                 'tormentor': getenv('TORMENTOR_ROLE_ID'),
-                'chapter_akun_url': getenv('AKUN_API_CHAPTERS_URL')
+                'chapter_akun_url': getenv('AKUN_API_CHAPTERS_URL'),
+                'fusion_brain_api_key': getenv('FUSION_BRAIN_API_KEY'),
+                'fusion_brain_secret': getenv('FUSION_BRAIN_SECRET'),
+                'fusion_brain_api_url': getenv('FUSION_BRAIN_URL'),
             }
     
         return self.cachedConfig
@@ -37,3 +40,6 @@ class Config:
             return default
         
         return config[key]
+    
+    def set(self, key, value):
+        pass
