@@ -10,13 +10,21 @@ from db import DB
 import re
 from random import randint
 from time import sleep
+from fusion_brain import Text2ImageAPI
 
 if __name__ == "__main__":
     config = Config()
+    config.initConfig(True)
 
     intents = discord.Intents.default()
     intents.message_content = True
     bot = commands.Bot(command_prefix="!!", intents=intents)
+
+    pic_generator = Text2ImageAPI(
+        config.get('fusion_brain_api_url'),
+        config.get('fusion_brain_api_key'),
+        config.get('fusion_brain_secret')
+    )
 
     db = DB(config)
 
@@ -35,8 +43,10 @@ if __name__ == "__main__":
 
     @bot.event
     async def on_ready():
-        global config
+        global config, pic_generator
         await bot.add_cog(Tracker(bot, db, config))
+        await bot.add_cog(pic_generator)
+        pic_generator.start_bot(bot)
         channel = await bot.fetch_channel(int(config.get('announcement_channel')))
 
         await channel.send("Bot is functional. Please type !!help to get additional info")
@@ -54,6 +64,20 @@ if __name__ == "__main__":
             await ctx.send("Url is not valid.")
         except psycopg.Error as err:
             await ctx.send(f"Unexpected {err=}, {type(err)}")
+    
+    @bot.command(brief="Generate art, using Fusion Brain Kadinsky 3.0.", description="Use \" quotation to write your prompt.")
+    async def generate(ctx, prompt, style: str = 'DEFAULT', negative_prompt: str = None):
+        global pic_generator
+        pic_generator.get_model()
+        uuid = pic_generator.generate(prompt, pic_generator.get_model(), negative_prompt, style)
+        await ctx.send('Art generation started.')
+        pic_generator.genDict[uuid] = ctx
+
+    @bot.command(brief="Show available styles.", description="Show as \"Title: Name-for-gen\"")
+    async def styles(ctx):
+        global pic_generator
+
+        await ctx.send(pic_generator.styles())
 
     @bot.command()
     async def segs(ctx):
