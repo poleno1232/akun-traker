@@ -41,6 +41,10 @@ class Tracker(commands.Cog):
 
         if response.ok:
             content = response.json()
+
+            if 'isLive' not in content:
+                content['isLive'] = False
+
             name = re.sub('[^a-zA-Z]+', '-', content['t'])
             liveCheck = content['isLive'] is not False and row[3] is False
 
