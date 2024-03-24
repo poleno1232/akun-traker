@@ -19,7 +19,7 @@ class Tracker(commands.Cog):
         code = response.status_code
         reason = response.reason
 
-        await channel.send("Bot encountered an error during sending request to Kas API. Code " + str(code) + ", reason: " + reason)
+        await channel.send("Bot encountered an error during sending request to Kas API. Code " + str(code) + ", Reason: " + reason)
 
     @tasks.loop(minutes=30.0)
     async def track(self):
@@ -32,7 +32,7 @@ class Tracker(commands.Cog):
                 await self.processRow(row)
             except Exception as e:
                 print("An exception has occured: ", e)
-                print(e.with_traceback())
+                e.add_note("Error occured on " + row[1])
         
         print("Track cycle complete. Execution time: " + str(round(time() - start, 5)) + " seconds")
     
@@ -74,6 +74,11 @@ class Tracker(commands.Cog):
             if chapter['title'].startswith('#special'):
                 break
             lastChapter = chapter
+
+        # Crutch named after Ormos
+        if not lastChapter:
+            print("No chapter warning. Contact " + fresh['u']['n'] + " to verify")
+            return changes
 
         if original[5] is None or int(original[5]) != int(lastChapter['ct']):
             changes['last_chapter'] = int(lastChapter['ct'])

@@ -95,7 +95,12 @@ if __name__ == "__main__":
 
         for row in rows:
             id = row[1].split('/')[-1]
-            msg += "**Quest:** " + row[2] + ".\n**Status:** " + ("Live" if row[3] else "Offline") + "\n**Link:** " + config.get('akun_main_url') + row[2] + '/' + id + "\n\n"
+            warning = "None\n"
+
+            if row[5] == None:
+                warning = " No chapter in the quest. Probably no split made.\n"
+
+            msg += "**Quest:** " + row[2] + ".\n**Status:** " + ("Live" if row[3] else "Offline") + "\n**Link:** " + config.get('akun_main_url') + row[2] + '/' + id + "\n**Warnings:** " + warning + "\n\n"
         
         await ctx.send(msg)
     
