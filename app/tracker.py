@@ -72,7 +72,7 @@ class Tracker(commands.Cog):
             lastChapter = chapter
 
         if original[5] is None or int(original[5]) != int(lastChapter['ct']):
-            changes['last_chapter'] = lastChapter['ct']
+            changes['last_chapter'] = int(lastChapter['ct'])
         if original[3] != fresh['isLive']:
             changes['is_live'] = fresh['isLive']
 
