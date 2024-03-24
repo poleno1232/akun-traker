@@ -31,7 +31,7 @@ class Tracker(commands.Cog):
             try:
                 await self.processRow(row)
             except Exception as e:
-                print("An exception has occured: " + e)
+                print("An exception has occured: ", e)
                 print(e.with_traceback())
         
         print("Track cycle complete. Execution time: " + str(round(time() - start, 5)) + " seconds")
