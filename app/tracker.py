@@ -92,7 +92,7 @@ class Tracker(commands.Cog):
         if original[2] != name:
             changes['name'] = name
         
-        if 'nextLive' in fresh and fresh['nextLive'] != False and (not isinstance(original[6], str) or round(int(fresh['nextLive']) / 1000) != int(original[6])):
+        if 'nextLive' in fresh and fresh['nextLive'] != False and fresh['nextLive'] != None and (not isinstance(original[6], str) or round(int(fresh['nextLive']) / 1000) != int(original[6])):
             changes['next_live'] = str(round(int(fresh['nextLive']) / 1000))
         
         if 'last_chapter' not in changes:
