@@ -86,6 +86,40 @@ if __name__ == "__main__":
             picture = discord.File(f)
             await ctx.send(file=picture)
     
+    @bot.command(brief="Shows list of scheduled and live quests")
+    async def active_quests(ctx):
+        global db
+
+        rows = db.all('tracked_quests')
+        msg = ""
+
+        for row in rows:
+            if not isinstance(row[6], str) and not row[3]:
+                continue
+
+            id = row[1].split('/')[-1]
+            warning = "None\n"
+
+            if row[5] == None:
+                warning = " No chapter in the quest. Probably no split made.\n"
+
+            questName = "**Quest:** " + row[2]
+            status = "**Status:** " + ("Live" if row[3] else "Offline")
+            link = "**Link:** " + config.get('akun_main_url') + row[2] + '/' + id
+
+            nextLive = "Live is not scheduled"
+
+            if isinstance(row[6], str):
+                nextLiveTimestamp = float(row[6])
+                nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp, datetime.timezone.utc).strftime("%A %d %B of %Y, %H:%M (%I:%M%p) %Z")
+                timeToNextLive = "**Next Live in** " + time.strftime("%H:%M", time.gmtime(nextLiveTimestamp - datetime.datetime.now().timestamp()))
+                nextLive = nextLiveDate + "\n" + timeToNextLive
+            
+            warnings = "**Warnings:** " + warning
+            msg += questName + "\n" + status + "\n" + link + "\n" + nextLive + "\n" + warnings + "\n\n"
+        
+        await ctx.send(msg)
+
     @bot.command(brief="Show list of all tracked quests")
     async def quests(ctx):
         global db
