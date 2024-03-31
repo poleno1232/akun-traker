@@ -58,6 +58,8 @@ class Tracker(commands.Cog):
             changes = await self.processNewUpdateRequest(row, content)
 
             if len(changes) > 0:
+                if 'next_live' in changes:
+                    await channel.send("Quest **" + content['t'] + "** scheduled next live! Link to quest:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
                 if 'last_chapter' in changes:
                     await channel.send("Quest **" + content['t'] + "** received new chapter! Link to quest:\n" + self.config.get('akun_main_url') + name + '/' + content['_id'])
                 if 'last_update' in changes:
@@ -89,6 +91,9 @@ class Tracker(commands.Cog):
 
         if original[2] != name:
             changes['name'] = name
+        
+        if 'nextLive' in fresh and fresh['nextLive'] != False and (not isinstance(original[6], str) or round(int(fresh['nextLive']) / 1000) != int(original[6])):
+            changes['next_live'] = str(round(int(fresh['nextLive']) / 1000))
         
         if 'last_chapter' not in changes:
             response = requests.get(self.config.get('chapter_akun_url') + fresh['_id'] + "/" + original[5] + "/9999999999999998")

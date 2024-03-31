@@ -73,7 +73,8 @@ class DB:
                 """)
             cur.execute("""
                 ALTER TABLE tracked_quests ADD COLUMN IF NOT EXISTS last_update varchar,
-                        ADD COLUMN IF NOT EXISTS last_chapter varchar
+                        ADD COLUMN IF NOT EXISTS last_chapter varchar,
+                        ADD COLUMN IF NOT EXISTS next_live varchar
             """)
         conn.commit()
         conn.close()

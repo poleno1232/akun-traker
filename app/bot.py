@@ -9,8 +9,9 @@ from tracker import Tracker
 from db import DB
 import re
 from random import randint
-from time import sleep
+import time
 from fusion_brain import Text2ImageAPI
+import datetime
 
 if __name__ == "__main__":
     config = Config()
@@ -100,7 +101,20 @@ if __name__ == "__main__":
             if row[5] == None:
                 warning = " No chapter in the quest. Probably no split made.\n"
 
-            msg += "**Quest:** " + row[2] + ".\n**Status:** " + ("Live" if row[3] else "Offline") + "\n**Link:** " + config.get('akun_main_url') + row[2] + '/' + id + "\n**Warnings:** " + warning + "\n\n"
+            questName = "**Quest:** " + row[2]
+            status = "**Status:** " + ("Live" if row[3] else "Offline")
+            link = "**Link:** " + config.get('akun_main_url') + row[2] + '/' + id
+
+            nextLive = "Live is not scheduled"
+
+            if isinstance(row[6], str):
+                nextLiveTimestamp = float(row[6])
+                nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp, datetime.timezone.utc).strftime("%A %d %B of %Y, %H:%M (%I:%M%p) %Z")
+                timeToNextLive = "**Next Live in** " + time.strftime("%H:%M", time.gmtime(nextLiveTimestamp - datetime.datetime.now().timestamp()))
+                nextLive = nextLiveDate + "\n" + timeToNextLive
+            
+            warnings = "**Warnings:** " + warning
+            msg += questName + "\n" + status + "\n" + link + "\n" + nextLive + "\n" + warnings + "\n\n"
         
         await ctx.send(msg)
     
