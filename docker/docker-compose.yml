@@ -12,7 +12,7 @@ services:
     
   bot:
     build: ./python
-    restart: always
+    restart: unless-stopped
     volumes:
       - ./../app:/app
     command: ["python", "-u", "bot.py"]
@@ -22,10 +22,14 @@ services:
       - '8080:8080'
       - '443:443'
 
+  redis:
+    image: "redis:6.2-alpine"
+    ports:
+      - "127.0.0.1:6380:6379"
 
   postgres:
     image: 'bitnami/postgresql:latest'
-    restart: always
+    restart: unless-stopped
     environment:
       - POSTGRES_HOST=postgresql
       - POSTGRES_DB=${POSTGRES_DATABASE}
