@@ -33,12 +33,13 @@ def makeQuestString(row):
 
     if isinstance(row[6], str):
         nextLiveTimestamp = float(row[6])
-        nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp,
-                                                                                   datetime.timezone.utc).strftime(
-            "%A %d %B of %Y, %H:%M (%I:%M%p) %Z")
-        timeToNextLive = "**Next Live in** " + time.strftime("%H:%M", time.gmtime(
-            nextLiveTimestamp - datetime.datetime.now().timestamp()))
-        nextLive = nextLiveDate + "\n" + timeToNextLive
+        if nextLiveTimestamp < datetime.datetime.now().timestamp():
+            nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp,
+                                                                                       datetime.timezone.utc).strftime(
+                "%A %d %B of %Y, %H:%M (%I:%M%p) %Z")
+            timeToNextLive = "**Next Live in** " + time.strftime("%H:%M", time.gmtime(
+                nextLiveTimestamp - datetime.datetime.now().timestamp()))
+            nextLive = nextLiveDate + "\n" + timeToNextLive
 
     warnings = "**Warnings:** " + warning
 
