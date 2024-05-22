@@ -2,6 +2,7 @@ import psycopg
 import psycopg_binary
 from config import Config
 
+
 class DB:
     def __init__(self, config: Config) -> None:
         self.config = config
@@ -15,19 +16,19 @@ class DB:
             values = ', '.join("'" + str(value) + "'" for key, value in attributes.items())
 
             with conn.cursor() as cur:
-                cur.execute("INSERT INTO " + table + " (" + keys + ") VALUES (" + values +")")
-            
+                cur.execute("INSERT INTO " + table + " (" + keys + ") VALUES (" + values + ")")
+
             conn.commit()
 
         return True
-    
+
     def update(self, table, id: int, attributes: dict):
         with psycopg.connect(self.config.connString()) as conn:
             items = ', '.join(key + " = '" + str(value) + "'" for key, value in attributes.items())
 
             with conn.cursor() as cur:
                 cur.execute("UPDATE " + table + " SET " + items + " WHERE id = " + str(id))
-            
+
             conn.commit()
 
         return True
@@ -47,13 +48,13 @@ class DB:
                     result = cur.fetchall()
                 else:
                     raise TypeError("Variable fields is not None, str or list, " + type(fields) + " given")
-        
+
         return result
-    
+
     def get(self, table: str, where={}, fields=None):
         if len(where) < 1:
             return self.all(table, fields)
-        
+
         result = list()
         with psycopg.connect(self.config.connString()) as conn:
             with conn.cursor() as cur:
