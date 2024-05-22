@@ -12,6 +12,11 @@ from random import randint
 import time
 from fusion_brain import Text2ImageAPI
 import datetime
+import logging
+from logging.handlers import TimedRotatingFileHandler
+import json
+from queue_handler import Redis
+
 
 def makeQuestString(row):
     id = row[1].split('/')[-1]
@@ -28,15 +33,42 @@ def makeQuestString(row):
 
     if isinstance(row[6], str):
         nextLiveTimestamp = float(row[6])
-        nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp, datetime.timezone.utc).strftime("%A %d %B of %Y, %H:%M (%I:%M%p) %Z")
-        timeToNextLive = "**Next Live in** " + time.strftime("%H:%M", time.gmtime(nextLiveTimestamp - datetime.datetime.now().timestamp()))
+        nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp,
+                                                                                   datetime.timezone.utc).strftime(
+            "%A %d %B of %Y, %H:%M (%I:%M%p) %Z")
+        timeToNextLive = "**Next Live in** " + time.strftime("%H:%M", time.gmtime(
+            nextLiveTimestamp - datetime.datetime.now().timestamp()))
         nextLive = nextLiveDate + "\n" + timeToNextLive
-            
+
     warnings = "**Warnings:** " + warning
 
     return questName + "\n" + status + "\n" + link + "\n" + nextLive + "\n" + warnings + "\n\n"
 
+
+def logger_maker():
+    # format the log entries
+    formatter = logging.Formatter('%(asctime)s %(name)s %(levelname)s %(message)s')
+
+    handler = TimedRotatingFileHandler('logs/bot-log.log',
+                                       when='midnight',
+                                       backupCount=10)
+    handler.setFormatter(formatter)
+    logger = logging.getLogger(__name__)
+    logger.addHandler(handler)
+    logger.setLevel(logging.DEBUG)
+
+    return logger
+
+
+def initialize_redis():
+    redis = Redis()
+
+    return redis
+
+
 if __name__ == "__main__":
+    bot_logger = logger_maker()
+    queue = initialize_redis()
     config = Config()
     config.initConfig(True)
 
@@ -47,23 +79,31 @@ if __name__ == "__main__":
     pic_generator = Text2ImageAPI(
         config.get('fusion_brain_api_url'),
         config.get('fusion_brain_api_key'),
-        config.get('fusion_brain_secret')
+        config.get('fusion_brain_secret'),
+        queue
     )
 
     db = DB(config)
+
 
     def addQuest(url: str):
         global db
         global config
 
         url = config.get('akun_api_url') + url
-    
+
         response = requests.get(url)
 
         if response.ok:
             content = response.json()
             name = re.sub('[^a-zA-Z]+', '-', content['t'])
             db.insert('tracked_quests', {'url': url, 'name': name})
+            bot_logger.info("New quest added: " + content['t'])
+        else:
+            bot_logger.critical(
+                "Unsuccessful response detected. Code: " + str(response.status_code) + ". Reason: " + response.reason
+            )
+
 
     @bot.event
     async def on_ready():
@@ -72,8 +112,10 @@ if __name__ == "__main__":
         await bot.add_cog(pic_generator)
         pic_generator.start_bot(bot)
         channel = await bot.fetch_channel(int(config.get('announcement_channel')))
+        bot_logger.info("Bot started")
 
         await channel.send("Bot is functional. Please type !!help to get additional info")
+
 
     @bot.command(brief="Add new quest to tracker")
     @commands.has_role(config.get('plagg'))
@@ -88,27 +130,33 @@ if __name__ == "__main__":
             await ctx.send("Url is not valid.")
         except psycopg.Error as err:
             await ctx.send(f"Unexpected {err=}, {type(err)}")
-    
-    @bot.command(brief="Generate art, using Fusion Brain Kadinsky 3.0.", description="Use \" quotation to write your prompt.")
-    async def generate(ctx, prompt, style: str = 'DEFAULT', negative_prompt: str = None):
+
+
+    @bot.command(brief="Generate art, using Fusion Brain Kadinsky 3.0.",
+                 description="Use \" quotation to write your prompt.")
+    async def generate(ctx: discord.ext.commands.Context, prompt, style: str = 'DEFAULT', negative_prompt: str = None):
         global pic_generator
         pic_generator.get_model()
         uuid = pic_generator.generate(prompt, pic_generator.get_model(), negative_prompt, style)
         await ctx.send('Art generation started.')
+        pic_generator.queue.set(uuid, str(ctx.channel.id))
         pic_generator.genDict[uuid] = ctx
 
+
     @bot.command(brief="Show available styles.", description="Show as \"Title: Name-for-gen\"")
-    async def styles(ctx):
+    async def styles(ctx: discord.ext.commands.Context):
         global pic_generator
 
         await ctx.send(pic_generator.styles())
+
 
     @bot.command()
     async def segs(ctx):
         with open('segs.jpg', 'rb') as f:
             picture = discord.File(f)
             await ctx.send(file=picture)
-    
+
+
     @bot.command(brief="Shows list of scheduled and live quests")
     async def active(ctx):
         global db
@@ -121,8 +169,9 @@ if __name__ == "__main__":
                 continue
 
             msg += makeQuestString(row)
-        
+
         await ctx.send(msg)
+
 
     @bot.command(brief="Show list of all tracked quests")
     async def quests(ctx):
@@ -134,9 +183,10 @@ if __name__ == "__main__":
 
         for row in rows:
             msg += makeQuestString(row)
-        
+
         await ctx.send(msg)
-    
+
+
     # @bot.command(brief="You know the rules, and so do I.")
     # @commands.has_role(config.get('tormentor'))
     # async def say_goodbye(ctx):

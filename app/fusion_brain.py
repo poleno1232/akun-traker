@@ -2,46 +2,54 @@ import json
 from discord.ext import tasks, commands
 import discord
 import io, base64
-
+from queue_handler import Redis
 import requests
+import logging
 
 
 class Text2ImageAPI(commands.Cog):
 
-    def __init__(self, url, api_key, secret_key):
+    def __init__(self, url, api_key, secret_key, queue: Redis):
         self.URL = url
         self.AUTH_HEADERS = {
             'X-Key': f'Key {api_key}',
             'X-Secret': f'Secret {secret_key}',
         }
         self.genDict = dict()
+        self.queue = queue
+        self.logger = logging.getLogger(__name__)
 
         print('Fusion Brain setup complete:\nUrl - ' + self.URL + '\nHeaders - ' + str(self.AUTH_HEADERS))
 
     @tasks.loop(seconds=10.0)
     async def tracker(self):
         finishedKeys = list()
-        for key, ctx in self.genDict.items():
-            result = await self.check_generation(key)
+        for key in self.queue.scan_iter():
+            result = await self.check_generation(key.decode())
 
-            print('Model ' + str(key) + ". Status: " + str(result['status']))
+            if result['status'] == 'UNHANDLED_ERROR':
+                self.logger.error("Error encountered: " + str(result['data']))
+                continue
 
             if result['status'] == 'INITIAL' or result['status'] == 'PROCESSING':
                 continue
+
+            channel_id = await self.queue.get(key)
+            channel = await self.bot.fetch_channel(int(channel_id))
 
             if result['status'] == 'DONE':
                 if result['data'] == 'bonk':
                     with open('bonk-meme.jpg', 'rb') as f:
                         picture = discord.File(f)
-                        await ctx.send(file=picture)
-                await ctx.send('Generation complete:')
+                        await channel.send(file=picture)
+                await channel.send('Generation complete:')
                 for image in result['data']:
-                    await ctx.send(file=discord.File(io.BytesIO(base64.b64decode(image)), 'generated.jpeg'))
+                    await channel.send(file=discord.File(io.BytesIO(base64.b64decode(image)), 'generated.jpeg'))
 
             finishedKeys.append(key)
-        
+
         for item in finishedKeys:
-            self.genDict.pop(item)
+            self.queue.unset(item)
 
     def start_bot(self, bot: commands.Bot):
         self.bot = bot
@@ -82,7 +90,7 @@ class Text2ImageAPI(commands.Cog):
 
         if not response.ok:
             return {
-                'status': "UNHANDLED ERROR",
+                'status': "UNHANDLED_ERROR",
                 'data': response.status_code
             }
 
