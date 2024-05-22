@@ -1,3 +1,5 @@
+import logging
+
 from discord.ext import tasks, commands
 from config import Config
 import re
@@ -11,6 +13,7 @@ class Tracker(commands.Cog):
         self.bot = bot
         self.config = config
         self.db = db
+        self.logger = logging.getLogger(__name__)
 
         print("Tracker loop started")
         self.track.start()
@@ -33,7 +36,7 @@ class Tracker(commands.Cog):
             try:
                 await self.processRow(row)
             except Exception as e:
-                print("An exception has occurred: ", e)
+                self.logger.exception(e)
                 e.add_note("Error occurred on " + row[1])
 
         print("Track cycle complete. Execution time: " + str(round(time() - start, 5)) + " seconds")
@@ -89,7 +92,7 @@ class Tracker(commands.Cog):
 
         # Crutch named after Ormos
         if not lastChapter:
-            print("No chapter warning. Contact " + fresh['u']['n'] + " to verify")
+            self.logger.warning("No chapter warning. Contact " + fresh['u']['n'] + " to verify")
             return changes
 
         if original[5] is None or int(original[5]) != int(lastChapter['ct']):
