@@ -33,7 +33,7 @@ def makeQuestString(row):
 
     if isinstance(row[6], str):
         nextLiveTimestamp = float(row[6])
-        if nextLiveTimestamp < datetime.datetime.now().timestamp():
+        if nextLiveTimestamp > datetime.datetime.now().timestamp():
             nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp,
                                                                                        datetime.timezone.utc).strftime(
                 "%A %d %B of %Y, %H:%M (%I:%M%p) %Z")
