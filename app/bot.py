@@ -16,6 +16,7 @@ import logging
 from logging.handlers import TimedRotatingFileHandler
 import json
 from queue_handler import Redis
+from roller import Roller
 
 
 def makeQuestString(row):
@@ -83,6 +84,8 @@ if __name__ == "__main__":
         config.get('fusion_brain_secret'),
         queue
     )
+
+    roll_obj = Roller()
 
     db = DB(config)
 
@@ -187,6 +190,11 @@ if __name__ == "__main__":
 
         await ctx.send(msg)
 
+    @bot.command(brief="Roll a dice, similar to Akun dice")
+    async def dice(ctx, *, arg):
+        string = roll_obj.decipher_string(arg)
+        result = "Result: ```" + string + "```"
+        await ctx.send(result)
 
     # @bot.command(brief="You know the rules, and so do I.")
     # @commands.has_role(config.get('tormentor'))
