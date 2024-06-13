@@ -90,7 +90,7 @@ if __name__ == "__main__":
     db = DB(config)
 
 
-    def addQuest(url: str):
+    async def addQuest(url: str):
         global db
         global config
 
@@ -101,7 +101,7 @@ if __name__ == "__main__":
         if response.ok:
             content = response.json()
             name = re.sub('[^a-zA-Z]+', '-', content['t'])
-            db.insert('tracked_quests', {'url': url, 'name': name})
+            await db.insert('tracked_quests', {'url': url, 'name': name})
             bot_logger.info("New quest added: " + content['t'])
         else:
             bot_logger.critical(
@@ -128,7 +128,7 @@ if __name__ == "__main__":
 
         try:
             validators.url(config.get('akun_api_url') + arg)
-            addQuest(arg)
+            await addQuest(arg)
             await ctx.send("Updated")
         except validators.ValidationError:
             await ctx.send("Url is not valid.")
@@ -165,7 +165,7 @@ if __name__ == "__main__":
     async def active(ctx):
         global db
 
-        rows = db.all('tracked_quests')
+        rows = await db.all('tracked_quests')
         msg = ""
 
         for row in rows:
@@ -182,7 +182,7 @@ if __name__ == "__main__":
         global db
         global config
 
-        rows = db.all('tracked_quests')
+        rows = await db.all('tracked_quests')
         msg = ""
 
         for row in rows:
@@ -196,13 +196,12 @@ if __name__ == "__main__":
         result = "Result: ```" + string + "```"
         await ctx.send(result)
 
-    # @bot.command(brief="You know the rules, and so do I.")
-    # @commands.has_role(config.get('tormentor'))
-    # async def say_goodbye(ctx):
-    #     with open('babies.webp', 'rb') as f:
-    #         picture = discord.File(f)
-
-    #         for baby in range(randint(5,7)):
-    #             await ctx.send(file=picture)
+    @bot.command(brief="You know the rules, and so do I.")
+    @commands.has_role(config.get('tormentor'))
+    async def say_goodbye(ctx):
+        for baby in range(randint(5, 7)):
+            picture = discord.File('babies.webp', 'baby.webp')
+            await ctx.send(file=picture)
+            time.sleep(2)
 
     bot.run(config.get('bot_token'))

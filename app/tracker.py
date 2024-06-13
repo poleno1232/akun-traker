@@ -28,25 +28,24 @@ class Tracker(commands.Cog):
 
     @tasks.loop(minutes=30.0)
     async def track(self):
-        result = self.db.all('tracked_quests')
+        result = await self.db.all('tracked_quests')
         print("Track cycle started. Fetched: " + str(len(result)))
         start = time()
+        channel = await self.bot.fetch_channel(int(self.config.get('announcement_channel')))
 
         for row in result:
             try:
-                await self.processRow(row)
+                await self.processRow(row, channel)
             except Exception as e:
-                self.logger.exception(e)
                 e.add_note("Error occurred on " + row[1])
+                self.logger.exception(e)
 
-        print("Track cycle complete. Execution time: " + str(round(time() - start, 5)) + " seconds")
+        print("Track cycle complete. Execution time: " + str(round(time() - start, 3)) + " seconds")
 
-    async def processRow(self, row):
-        print("Row: " + ', '.join(map(str, row)))
+    async def processRow(self, row, channel):
         url = row[1]
 
         response = requests.get(url)
-        channel = await self.bot.fetch_channel(int(self.config.get('announcement_channel')))
 
         if response.ok:
             content = response.json()
@@ -77,7 +76,7 @@ class Tracker(commands.Cog):
                     await channel.send(
                         "Quest **" + content['t'] + "** received new update! Link to quest:\n" + self.config.get(
                             'akun_main_url') + name + '/' + content['_id'])
-                self.db.update('tracked_quests', row[0], changes)
+                await self.db.update('tracked_quests', row[0], changes)
         else:
             await self.handleRequestError(channel, response)
 
