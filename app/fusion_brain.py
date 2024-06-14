@@ -18,6 +18,7 @@ class Text2ImageAPI(commands.Cog):
         self.genDict = dict()
         self.queue = queue
         self.logger = logging.getLogger(__name__)
+        self.queue_name = "fusion"
 
         print('Fusion Brain setup complete:\nUrl - ' + self.URL + '\nHeaders - ' + str(self.AUTH_HEADERS))
 
@@ -25,17 +26,24 @@ class Text2ImageAPI(commands.Cog):
     async def tracker(self):
         finishedKeys = list()
         for key in self.queue.scan_iter():
+            job = json.loads(await self.queue.get(key))
+
+            if job['queue'] != self.queue_name:
+                continue
+
             result = await self.check_generation(key.decode())
 
             if result['status'] == 'UNHANDLED_ERROR':
                 self.logger.error("Error encountered: " + str(result['data']))
+
+                if result['data'] == 404:
+                    finishedKeys.append(key)
                 continue
 
             if result['status'] == 'INITIAL' or result['status'] == 'PROCESSING':
                 continue
 
-            channel_id = await self.queue.get(key)
-            channel = await self.bot.fetch_channel(int(channel_id))
+            channel = await self.bot.fetch_channel(int(job['data']))
 
             if result['status'] == 'DONE':
                 if result['data'] == 'bonk':

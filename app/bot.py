@@ -17,6 +17,8 @@ from logging.handlers import TimedRotatingFileHandler
 import json
 from queue_handler import Redis
 from roller import Roller
+from babyposter import Babyposter
+import exceptions
 
 
 def makeQuestString(row):
@@ -85,6 +87,8 @@ if __name__ == "__main__":
         queue
     )
 
+    babyposting = Babyposter(queue)
+
     roll_obj = Roller()
 
     db = DB(config)
@@ -111,10 +115,11 @@ if __name__ == "__main__":
 
     @bot.event
     async def on_ready():
-        global config, pic_generator
+        global config, pic_generator, babyposting
         await bot.add_cog(Tracker(bot, db, config))
         await bot.add_cog(pic_generator)
         pic_generator.start_bot(bot)
+        babyposting.start_bot(bot)
         channel = await bot.fetch_channel(int(config.get('announcement_channel')))
         bot_logger.info("Bot started")
 
@@ -143,7 +148,7 @@ if __name__ == "__main__":
         pic_generator.get_model()
         uuid = pic_generator.generate(prompt, pic_generator.get_model(), negative_prompt, style)
         await ctx.send('Art generation started.')
-        pic_generator.queue.set(uuid, str(ctx.channel.id))
+        pic_generator.queue.set(uuid, str(ctx.channel.id), pic_generator.queue_name)
         pic_generator.genDict[uuid] = ctx
 
 
@@ -196,12 +201,25 @@ if __name__ == "__main__":
         result = "Result: ```" + string + "```"
         await ctx.send(result)
 
+    # @bot.command(brief="You know the rules, and so do I.")
+    # @commands.has_role(config.get('tormentor'))
+    # async def say_goodbye(ctx):
+    #     for baby in range(randint(5, 7)):
+    #         picture = discord.File('babies.webp', 'baby.webp')
+    #         await ctx.send(file=picture)
+    #         time.sleep(2)
+
     @bot.command(brief="You know the rules, and so do I.")
-    @commands.has_role(config.get('tormentor'))
-    async def say_goodbye(ctx):
-        for baby in range(randint(5, 7)):
-            picture = discord.File('babies.webp', 'baby.webp')
-            await ctx.send(file=picture)
-            time.sleep(2)
+    @commands.has_role(config.get('plagg'))
+    async def set_babies(ctx: discord.ext.commands.Context, arg):
+        global babyposting
+
+        try:
+            await babyposting.babytrack(arg, ctx)
+        except exceptions.NonNumericException:
+            await ctx.send("Wrong minutes value")
+            return
+
+        await ctx.send("Timer set")
 
     bot.run(config.get('bot_token'))

@@ -1,4 +1,5 @@
 import redis
+import json
 
 
 class Redis:
@@ -9,8 +10,11 @@ class Redis:
         result = await self.r.ping()
         print(result)
 
-    def set(self, name: str, value: str):
-        self.r.set(name, value)
+    def set(self, name: str, value, queue="default"):
+        self.r.set(name, json.dumps({
+            'data': value,
+            'queue': queue
+        }))
 
     def unset(self, name: str):
         self.r.delete(name)
