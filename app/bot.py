@@ -2,72 +2,15 @@ import discord
 from discord.ext import commands
 import requests
 import psycopg
-import psycopg_binary
 import validators
-from config import Config
 from tracker import Tracker
 from db import DB
 import re
-from random import randint
-import time
 from fusion_brain import Text2ImageAPI
-import datetime
-import logging
-from logging.handlers import TimedRotatingFileHandler
-import json
-from queue_handler import Redis
+from helpers import *
 from roller import Roller
 from babyposter import Babyposter
 import exceptions
-
-
-def makeQuestString(row):
-    id = row[1].split('/')[-1]
-    warning = "None\n"
-
-    if row[5] == None:
-        warning = " No chapter in the quest. Probably no split made.\n"
-
-    questName = "**Quest:** " + row[2]
-    status = "**Status:** " + ("Live" if row[3] else "Offline")
-    link = "**Link:** " + config.get('akun_main_url') + row[2] + '/' + id
-
-    nextLive = "Live is not scheduled"
-
-    if isinstance(row[6], str):
-        nextLiveTimestamp = float(row[6])
-        if nextLiveTimestamp > datetime.datetime.now().timestamp():
-            nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp,
-                                                                                       datetime.timezone.utc).strftime(
-                "%A %d %B of %Y, %H:%M (%I:%M%p) %Z")
-            timeToNextLive = "**Next Live in** " + time.strftime("%H:%M", time.gmtime(
-                nextLiveTimestamp - datetime.datetime.now().timestamp()))
-            nextLive = nextLiveDate + "\n" + timeToNextLive
-
-    warnings = "**Warnings:** " + warning
-
-    return questName + "\n" + status + "\n" + link + "\n" + nextLive + "\n" + warnings + "\n\n"
-
-
-def logger_maker():
-    # format the log entries
-    formatter = logging.Formatter('%(asctime)s %(name)s %(levelname)s %(message)s')
-
-    handler = TimedRotatingFileHandler('logs/bot-log.log',
-                                       when='midnight',
-                                       backupCount=10)
-    handler.setFormatter(formatter)
-    logger = logging.getLogger(__name__)
-    logger.addHandler(handler)
-    logger.setLevel(logging.DEBUG)
-
-    return logger
-
-
-def initialize_redis():
-    redis = Redis()
-
-    return redis
 
 
 if __name__ == "__main__":
@@ -115,8 +58,8 @@ if __name__ == "__main__":
 
     @bot.event
     async def on_ready():
-        global config, pic_generator, babyposting
-        await bot.add_cog(Tracker(bot, db, config))
+        global config, pic_generator, babyposting, queue
+        await bot.add_cog(Tracker(bot, db, config, queue, "quests"))
         await bot.add_cog(pic_generator)
         pic_generator.start_bot(bot)
         babyposting.start_bot(bot)
@@ -168,7 +111,7 @@ if __name__ == "__main__":
 
     @bot.command(brief="Shows list of scheduled and live quests")
     async def active(ctx):
-        global db
+        global db, config
 
         rows = await db.all('tracked_quests')
         msg = ""
@@ -177,7 +120,7 @@ if __name__ == "__main__":
             if not isinstance(row[6], str) and not row[3]:
                 continue
 
-            msg += makeQuestString(row)
+            msg += makeQuestString(row, config)
 
         await ctx.send(msg)
 
@@ -191,7 +134,7 @@ if __name__ == "__main__":
         msg = ""
 
         for row in rows:
-            msg += makeQuestString(row)
+            msg += makeQuestString(row, config)
 
         await ctx.send(msg)
 

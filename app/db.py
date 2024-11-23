@@ -51,7 +51,9 @@ class DB:
 
         return result
 
-    async def get(self, table: str, where={}, fields=None):
+    async def get(self, table: str, where=None, fields=None):
+        if where is None:
+            where = {}
         if len(where) < 1:
             return await self.all(table, fields)
 
