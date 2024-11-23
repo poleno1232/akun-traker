@@ -18,12 +18,24 @@ services:
     command: ["python", "-u", "bot.py"]
     depends_on:
       - postgres
+      - redis
     ports:
       - '8080:8080'
       - '443:443'
 
+  tracker_queue:
+    build: ./python
+    restart: unless-stopped
+    command: ["python", "-u", "row_tracker.py"]
+    volumes:
+      - ./../app:/app
+    depends_on:
+      - postgres
+      - redis
+
   redis:
     image: "redis:6.2-alpine"
+    restart: unless-stopped
     ports:
       - "127.0.0.1:6380:6379"
 
@@ -37,3 +49,7 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     ports:
       - '127.0.0.1:${POSTGRES_PORT}:5432'
+
+networks:
+  bot_network:
+    driver: bridge
