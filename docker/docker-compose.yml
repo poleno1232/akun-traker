@@ -23,12 +23,22 @@ services:
       - '8080:8080'
       - '443:443'
 
-  tracker_queue:
+#  tracker_queue:
+#    build: ./python
+#    restart: unless-stopped
+#    command: ["python", "-u", "row_tracker.py"]
+#    volumes:
+#      - ./../app:/app
+#    depends_on:
+#      - postgres
+#      - redis
+
+  ws:
     build: ./python
     restart: unless-stopped
-    command: ["python", "-u", "row_tracker.py"]
     volumes:
       - ./../app:/app
+    command: [ "python", "-u", "websocket_connector.py" ]
     depends_on:
       - postgres
       - redis
