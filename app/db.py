@@ -60,7 +60,14 @@ class DB:
         result = list()
         async with await psycopg.AsyncConnection.connect(self.config.connString()) as conn:
             with conn.cursor() as cur:
-                pass
+                where_list = list()
+                for key, value in where.items():
+                    where_list.append(key + " = '" + str(value))
+                where_str = ' AND '.join(where_list)
+                await cur.execute("SELECT * FROM " + table + " WHERE " + where_str + " ORDER BY id")
+                result = await cur.fetchall()
+
+        return result
 
     def dbInit(self):
         conn = psycopg.connect(self.config.connString())

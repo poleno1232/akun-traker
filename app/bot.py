@@ -47,7 +47,7 @@ if __name__ == "__main__":
 
         if response.ok:
             content = response.json()
-            name = re.sub('[^a-zA-Z]+', '-', content['t'])
+            name = re.sub('[^a-zA-Z0-9]+', '-', content['t'])
             await db.insert('tracked_quests', {'url': url, 'name': name})
             bot_logger.info("New quest added: " + content['t'])
         else:
