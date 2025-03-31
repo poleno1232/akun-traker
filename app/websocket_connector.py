@@ -49,14 +49,11 @@ if __name__ == "__main__":
                 if msg['isLive'] != target[3]:
                     changes['is_live'] = msg['isLive']
                 if str(msg['nextLive']) != target[6]:
-                    if msg['nextLive'] == False and target[6] is not None:
-                        changes['next_live'] = None
-                    else:
-                        changes['next_live'] = msg['nextLive']
+                    changes['next_live'] = msg['nextLive']
 
                 if len(changes) > 0:
                     asyncio.run(db.update('tracked_quests', target[0], changes))
-                    if 'next_live' in changes and changes['next_live'] is not None:
+                    if 'next_live' in changes and changes['next_live'] is not False:
                         message = "Quest **" + target[2] + "** scheduled next live! Link to quest:\n" + config.get(
                             'akun_main_url') + target[2] + '/' + target_name
                         queue.set(target[1], {'message': message}, queue_name)
