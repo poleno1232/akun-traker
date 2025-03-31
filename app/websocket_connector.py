@@ -48,7 +48,7 @@ if __name__ == "__main__":
 
                 if msg['isLive'] != target[3]:
                     changes['is_live'] = msg['isLive']
-                if msg['nextLive'] != target[6]:
+                if str(msg['nextLive']) != target[6]:
                     if msg['nextLive'] == False and target[6] is not None:
                         changes['next_live'] = None
                     else:
