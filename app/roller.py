@@ -13,6 +13,12 @@ class Roller:
         random.seed()
 
     def decipher_string(self, string: str):
+        string_list = string.split('|')
+        string = string_list[0]
+        comment = ''
+
+        if len(string_list) > 1:
+            comment = string_list[1].strip(' ') + '\n\n'
         string = string.replace(' ', '')
 
         roll = self.roll_regex.match(string)
@@ -85,7 +91,7 @@ class Roller:
         if threshold:
             string += " with threshold " + threshold[0].replace('t', '')
 
-        return string + "\n" + deciphered
+        return comment + string + "\n" + deciphered
 
     def calculate_roll(self, roll: str, mod: int, is_individual: bool):
         parts = roll.split('d')

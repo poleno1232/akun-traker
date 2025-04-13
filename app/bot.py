@@ -141,7 +141,7 @@ if __name__ == "__main__":
     @bot.command(brief="Roll a dice, similar to Akun dice")
     async def dice(ctx, *, arg):
         string = roll_obj.decipher_string(arg)
-        result = "Result: ```" + string + "```"
+        result = "Result: ```\n" + string + "```"
         await ctx.send(result)
 
     # @bot.command(brief="You know the rules, and so do I.")
