@@ -222,7 +222,7 @@ def parse_reader_post(data: dict):
             posts += reader_post_data_template.replace('{{ --REPLACE-READER-POST-ITEM-TYPE-- }}', 'dice').replace('{{ --REPLACE-POST-- }}', value)
 
     reader_post = (reader_post_template.replace(
-        '{{ --REPLACE-READER-POST-HEADER --}}', data['b']
+        '{{ --REPLACE-READER-POST-HEADER --}}', data['b'] if 'b' in data else 'Reader Posts'
     ).replace('{{ --REPLACE-POSTS }}', posts).replace('{{ -REPLACE-POSTER-COUNT }}', str(poster_count)))
 
     return post_reader_template.replace('{{ --REPLACE-DATA-- }}', reader_post)
