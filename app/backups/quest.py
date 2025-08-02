@@ -84,9 +84,9 @@ class Quest:
 
         result = self.make_html()
         pdfkit.from_file(result, self.title + '.pdf')
+        os.remove(result)
         await s3.upload_file(self.title + '.pdf')
 
         os.remove(self.title + '.pdf')
-        os.remove(result)
 
         return await s3.get_file_url(self.title + '.pdf')
