@@ -24,21 +24,19 @@ def makeQuestString(row, config: Config):
     status = "**Status:** " + ("Live" if row[3] else "Offline")
     link = "**Link:** " + config.get('akun_main_url') + row[2] + '/' + id
 
-    nextLive = "Live is not scheduled"
-
-    if isinstance(row[6], str) and row[6] not in ["None", "False"]:
-        nextLiveTimestamp = float(row[6])
-        if nextLiveTimestamp > datetime.datetime.now().timestamp():
-            nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp,
-                                                                                       datetime.timezone.utc).strftime(
-                "%A %d %B of %Y, %H:%M (%I:%M%p) %Z")
-            timeToNextLive = "**Next Live in** " + time.strftime("%H:%M", time.gmtime(
-                nextLiveTimestamp - datetime.datetime.now().timestamp()))
-            nextLive = nextLiveDate + "\n" + timeToNextLive
+    # if isinstance(row[6], str) and row[6] not in ["None", "False"]:
+    #     nextLiveTimestamp = float(row[6])
+    #     if nextLiveTimestamp > datetime.datetime.now().timestamp():
+    #         nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp,
+    #                                                                                    datetime.timezone.utc).strftime(
+    #             "%A %d %B of %Y, %H:%M (%I:%M%p) %Z")
+    #         timeToNextLive = "**Next Live in** " + time.strftime("%H:%M", time.gmtime(
+    #             nextLiveTimestamp - datetime.datetime.now().timestamp()))
+    #         nextLive = nextLiveDate + "\n" + timeToNextLive
 
     warnings = "**Warnings:** " + warning
 
-    return questName + "\n" + status + "\n" + link + "\n" + nextLive + "\n" + warnings + "\n\n"
+    return questName + "\n" + status + "\n" + link + "\n"  + "\n" + warnings + "\n\n"
 
 
 def logger_maker():

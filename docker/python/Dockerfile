@@ -14,4 +14,6 @@ RUN apt-get update && apt-get install -y \
 COPY requirement.txt /app/requirement.txt
 WORKDIR /app/
 
+ENV XDG_RUNTIME_DIR=/tmp
+
 RUN pip install -r requirement.txt
