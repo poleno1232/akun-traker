@@ -3,8 +3,15 @@ import datetime
 import logging
 from logging.handlers import TimedRotatingFileHandler
 
-from config import Config
-from queue_handler import Redis
+try:
+    from app.queue_handler import Redis
+except:
+    from queue_handler import Redis
+
+try:
+    from app.config import Config
+except:
+    from config import Config
 
 def makeQuestString(row, config: Config):
     id = row[1].split('/')[-1]
@@ -19,7 +26,7 @@ def makeQuestString(row, config: Config):
 
     nextLive = "Live is not scheduled"
 
-    if isinstance(row[6], str):
+    if isinstance(row[6], str) and row[6] not in ["None", "False"]:
         nextLiveTimestamp = float(row[6])
         if nextLiveTimestamp > datetime.datetime.now().timestamp():
             nextLiveDate = "**Date of next Live:** " + datetime.datetime.fromtimestamp(nextLiveTimestamp,

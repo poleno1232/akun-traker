@@ -3,6 +3,9 @@ from discord.ext import commands
 import requests
 import psycopg
 import validators
+
+from backupper import BackupNotifier
+from backups import backup_starter
 from tracker import Tracker
 from db import DB
 import re
@@ -31,6 +34,7 @@ if __name__ == "__main__":
     )
 
     babyposting = Babyposter(queue)
+    backup_posting = BackupNotifier(queue)
 
     roll_obj = Roller()
 
@@ -58,11 +62,12 @@ if __name__ == "__main__":
 
     @bot.event
     async def on_ready():
-        global config, pic_generator, babyposting, queue
+        global config, pic_generator, babyposting, backup_posting, queue
         await bot.add_cog(Tracker(bot, db, config, queue, "quests"))
         await bot.add_cog(pic_generator)
         pic_generator.start_bot(bot)
         babyposting.start_bot(bot)
+        backup_posting.start_bot(bot)
         channel = await bot.fetch_channel(int(config.get('announcement_channel')))
         bot_logger.info("Bot started")
 
@@ -164,5 +169,11 @@ if __name__ == "__main__":
             return
 
         await ctx.send("Timer set")
+
+    @bot.command(brief="Backups quest. You must supply a special URL, equal to this: https://fiction.live/api/node/8FMBQjnRek5BEt8dw")
+    async def backup(ctx: discord.ext.commands.Context, arg: str):
+        global queue
+
+        await backup_starter.prepare_for_backup(queue, 'backup', arg, ctx)
 
     bot.run(config.get('bot_token'))

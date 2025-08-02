@@ -59,7 +59,8 @@ if __name__ == "__main__":
                         queue.set(target[1], {'message': message}, queue_name)
 
                     if 'is_live' in changes:
-                        message = "Quest **" + target[2] + "** is live! Link to quest:\n" + config.get(
+                        status = "live" if changes['is_live'] else "finished live"
+                        message = "Quest **" + target[2] + "** " + status + "! Link to quest:\n" + config.get(
                             'akun_main_url') + target[2] + '/' + target_name
                         queue.set(target[1], {'message': message}, queue_name)
 
