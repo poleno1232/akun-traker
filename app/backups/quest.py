@@ -54,20 +54,20 @@ class Quest:
                         self.appendices_data[update['t'].replace('#special', '')] = result
                     else:
                         text += extract_images(result)
-            print('Chapter ' + data[key]['title'] + ' processed')
+
             body = html_template.header_template.replace('{{ --REPLACE-TITLE-- }}', data[key]['title'])
             body = body.replace('{{ --REPLACE-THUMBNAIL-- }}', head_thumbnail)
             head_thumbnail = ""
             text = body.replace('{{ --REPLACE-POSTS-- }}', text).replace('“', '"').replace('”', '"').replace('…', "...").replace("’", "'")
             with open(filename, 'w') as file:
                 file.write(text)
+            print('Chapter ' + data[key]['title'] + ' processed')
 
     def make_html(self):
         with open(self.title + '.html', 'w') as quest:
             quest.write(
                 html_template
                 .upper_template.replace('{{ --REPLACE-TITLE-- }}', self.title)
-                .replace('{{ --REPLACE-CSS-- }}', get_css())
             )
 
             for value in self.chapters_files:
@@ -83,10 +83,15 @@ class Quest:
         self.prepare_chapters()
 
         result = self.make_html()
-        pdfkit.from_file(result, self.title + '.pdf')
+        print('Preparing css')
+        with open('styles.css', 'w') as file:
+            file.write(get_css())
+        pdfkit.from_file(result, self.title + '.pdf', css='styles.css')
         os.remove(result)
+        os.remove('styles.css')
         await s3.upload_file(self.title + '.pdf')
 
         os.remove(self.title + '.pdf')
+        print('Backup finished')
 
         return await s3.get_file_url(self.title + '.pdf')

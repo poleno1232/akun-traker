@@ -52,8 +52,6 @@ upper_template = '''<!DOCTYPE html>
         <meta property="twitter:account_id" content="950537167">
         <meta name="fragment" content="!">
     
-        <style type="text/css">{{ --REPLACE-CSS-- }}</style>
-    
         <base href="/">
         <script>ty = {
             settings: {"port":80,"favicon":"/staticAssets/favicon.ico","domain":"fiction.live","uploadHost":"https://upload.fiction.live","devUploadHost":"http://localhost:50000","cdn":"cdn6.fiction.live","devDomain":"localhost","assetsDomain":"localhost","testingDomain":"localhost","betaDomain":"beta.fiction.live","siteName":"Fiction.live","realtime":{"host":"rt.fiction.live","requireLogin":false},"modules":{"search":{"returnFields":["nt","_id","t","i","u"],"fields":[{"label":"Type","name":"nt"},{"label":"Title","name":"t"},{"label":"Image","name":"i"}],"nt":[],"filters":[{"name":"trash","$nin":[true]}],"searchFields":["b","d","t"]},"analytics":{"account":"ipg0yqchi7"}},"env":"production","assetsTime":"1iifla5q9"},
@@ -203,6 +201,8 @@ def extract_images(text: str):
 
     urls = [url[0] for url in re.findall(url_pattern, text)]
     for url in urls:
+        if 'youtube' in url:
+            continue
         response = requests.get(url)
         if response.status_code == 200:
             text = text.replace(url, extract_image_base64(url))
