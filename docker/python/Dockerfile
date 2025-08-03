@@ -1,15 +1,7 @@
 FROM python:3.11-bullseye
 
-RUN apt-get update && apt-get install -y \
-        wget \
-        xfonts-75dpi \
-        libxrender1 \
-        libfontconfig1 \
-        libx11-dev \
-        libasound2 \
-        libxtst6 \
-        libssl-dev \
-        wkhtmltopdf
+RUN apt-get update && apt-get install -y gcc libpq-dev \
+                           libcairo2 libcairo2-dev libpangocairo-1.0-0 weasyprint
 
 COPY requirement.txt /app/requirement.txt
 WORKDIR /app/

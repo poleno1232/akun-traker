@@ -1,6 +1,6 @@
 import os
 
-import pdfkit
+import weasyprint
 import requests
 
 import html_template
@@ -86,7 +86,8 @@ class Quest:
         print('Preparing css')
         with open('styles.css', 'w') as file:
             file.write(get_css())
-        pdfkit.from_file(result, self.title + '.pdf', css='styles.css')
+        weasyprint.HTML(filename=result).write_pdf(self.title + '.pdf', stylesheet=[weasyprint.CSS(filename='styles.css')])
+        # pdfkit.from_file(result, self.title + '.pdf', css='styles.css')
         os.remove(result)
         os.remove('styles.css')
         await s3.upload_file(self.title + '.pdf')
