@@ -7,4 +7,4 @@ aiohttp
 redis
 websocket-client
 aiobotocore==2.16.0
-weasyprint
+pdfkit
