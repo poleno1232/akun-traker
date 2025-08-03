@@ -68,6 +68,7 @@ class Quest:
             quest.write(
                 html_template
                 .upper_template.replace('{{ --REPLACE-TITLE-- }}', self.title)
+                .replace('{{ --REPLACE-CSS-- }}', get_css())
             )
 
             for value in self.chapters_files:
@@ -83,15 +84,9 @@ class Quest:
         self.prepare_chapters()
 
         result = self.make_html()
-        print('Preparing css')
-        with open('styles.css', 'w') as file:
-            file.write(get_css())
-        pdfkit.from_file(result, self.title + '.pdf', css='styles.css')
-        os.remove(result)
-        os.remove('styles.css')
-        await s3.upload_file(self.title + '.pdf')
+        await s3.upload_file(result)
 
-        os.remove(self.title + '.pdf')
+        os.remove(result)
         print('Backup finished')
 
-        return await s3.get_file_url(self.title + '.pdf')
+        return await s3.get_file_url(result)
