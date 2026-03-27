@@ -104,11 +104,11 @@ class Roller:
 
         if is_individual:
             for i in range(number):
-                result['rolls'].append({'result': random.randrange(1, size)})
+                result['rolls'].append({'result': random.randint(1, size)})
         else:
             roll_result = 0
             for i in range(number):
-                roll_result += random.randrange(1, size)
+                roll_result += random.randint(1, size)
             result['rolls'].append({'result': roll_result}.copy())
 
         return result
