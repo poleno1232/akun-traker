@@ -4,6 +4,7 @@ import requests
 import psycopg
 import validators
 
+from systatus import Systatus
 from backupper import BackupNotifier
 from backups import backup_starter
 from tracker import Tracker
@@ -35,6 +36,7 @@ if __name__ == "__main__":
 
     babyposting = Babyposter(queue)
     backup_posting = BackupNotifier(queue)
+    systatus = Systatus(config, bot)
 
     roll_obj = Roller()
 
@@ -68,11 +70,11 @@ if __name__ == "__main__":
         pic_generator.start_bot(bot)
         babyposting.start_bot(bot)
         backup_posting.start_bot(bot)
+        systatus.start_bot()
         channel = await bot.fetch_channel(int(config.get('announcement_channel')))
         bot_logger.info("Bot started")
 
         await channel.send("Bot is functional. Please type !!help to get additional info")
-
 
     @bot.command(brief="Add new quest to tracker")
     @commands.has_role(config.get('plagg'))
@@ -147,6 +149,12 @@ if __name__ == "__main__":
     async def dice(ctx, *, arg):
         string = roll_obj.decipher_string(arg)
         result = "Result: ```\n" + string + "```"
+        await ctx.send(result)
+
+
+    @bot.command(brief="Get server status")
+    async def status(ctx):
+        result = await systatus.request_status()
         await ctx.send(result)
 
     # @bot.command(brief="You know the rules, and so do I.")

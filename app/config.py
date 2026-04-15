@@ -25,6 +25,7 @@ class Config:
                 'fusion_brain_secret': getenv('FUSION_BRAIN_SECRET'),
                 'fusion_brain_api_url': getenv('FUSION_BRAIN_URL'),
                 'websocket_connection': getenv('WEBSOCKET_CONNECTION'),
+                'beget_api_pass': getenv('BEGET_API_KEY_PASS'),
             }
     
         return self.cachedConfig
