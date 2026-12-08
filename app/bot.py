@@ -34,9 +34,9 @@ if __name__ == "__main__":
         queue
     )
 
-    babyposting = Babyposter(queue)
-    backup_posting = BackupNotifier(queue)
-    systatus = Systatus(config, bot)
+    # babyposting = Babyposter(queue)
+    # backup_posting = BackupNotifier(queue)
+    # systatus = Systatus(config, bot)
 
     roll_obj = Roller()
 
@@ -67,10 +67,10 @@ if __name__ == "__main__":
         global config, pic_generator, babyposting, backup_posting, queue
         await bot.add_cog(Tracker(bot, db, config, queue, "quests"))
         await bot.add_cog(pic_generator)
-        pic_generator.start_bot(bot)
-        babyposting.start_bot(bot)
-        backup_posting.start_bot(bot)
-        systatus.start_bot()
+        # pic_generator.start_bot(bot)
+        # babyposting.start_bot(bot)
+        # backup_posting.start_bot(bot)
+        # systatus.start_bot()
         channel = await bot.fetch_channel(int(config.get('announcement_channel')))
         bot_logger.info("Bot started")
 

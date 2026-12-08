@@ -43,15 +43,15 @@ services:
       - postgres
       - redis
 
-  backupper:
-    build: ./python
-    restart: unless-stopped
-    volumes:
-      - ./../app:/app
-    command: [ "python", "-u", "./backups/backup_entrypoint.py" ]
-    depends_on:
-      - postgres
-      - redis
+#  backupper:
+#    build: ./python
+#    restart: unless-stopped
+#    volumes:
+#      - ./../app:/app
+#    command: [ "python", "-u", "./backups/backup_entrypoint.py" ]
+#    depends_on:
+#      - postgres
+#      - redis
 
   redis:
     image: "redis:6.2-alpine"
