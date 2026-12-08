@@ -152,10 +152,10 @@ if __name__ == "__main__":
         await ctx.send(result)
 
 
-    @bot.command(brief="Get server status")
-    async def status(ctx):
-        result = await systatus.request_status()
-        await ctx.send(result)
+    # @bot.command(brief="Get server status")
+    # async def status(ctx):
+    #     result = await systatus.request_status()
+    #     await ctx.send(result)
 
     # @bot.command(brief="You know the rules, and so do I.")
     # @commands.has_role(config.get('tormentor'))
@@ -165,23 +165,23 @@ if __name__ == "__main__":
     #         await ctx.send(file=picture)
     #         time.sleep(2)
 
-    @bot.command(brief="You know the rules, and so do I.")
-    @commands.has_role(config.get('plagg'))
-    async def set_babies(ctx: discord.ext.commands.Context, arg):
-        global babyposting
+    # @bot.command(brief="You know the rules, and so do I.")
+    # @commands.has_role(config.get('plagg'))
+    # async def set_babies(ctx: discord.ext.commands.Context, arg):
+    #     global babyposting
+    #
+    #     try:
+    #         await babyposting.babytrack(arg, ctx)
+    #     except exceptions.NonNumericException:
+    #         await ctx.send("Wrong minutes value")
+    #         return
+    #
+    #     await ctx.send("Timer set")
 
-        try:
-            await babyposting.babytrack(arg, ctx)
-        except exceptions.NonNumericException:
-            await ctx.send("Wrong minutes value")
-            return
-
-        await ctx.send("Timer set")
-
-    @bot.command(brief="Backups quest. You must supply a special URL, equal to this: https://fiction.live/api/node/8FMBQjnRek5BEt8dw")
-    async def backup(ctx: discord.ext.commands.Context, arg: str):
-        global queue
-
-        await backup_starter.prepare_for_backup(queue, 'backup', arg, ctx)
+    # @bot.command(brief="Backups quest. You must supply a special URL, equal to this: https://fiction.live/api/node/8FMBQjnRek5BEt8dw")
+    # async def backup(ctx: discord.ext.commands.Context, arg: str):
+    #     global queue
+    #
+    #     await backup_starter.prepare_for_backup(queue, 'backup', arg, ctx)
 
     bot.run(config.get('bot_token'))

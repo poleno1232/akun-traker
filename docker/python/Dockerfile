@@ -1,4 +1,4 @@
-FROM python:3.11-bullseye
+FROM python:3.11-slim
 
 RUN apt-get update && apt-get install -y \
         wget \
@@ -8,8 +8,7 @@ RUN apt-get update && apt-get install -y \
         libx11-dev \
         libasound2 \
         libxtst6 \
-        libssl-dev \
-        wkhtmltopdf
+        libssl-dev
 
 COPY requirement.txt /app/requirement.txt
 WORKDIR /app/
